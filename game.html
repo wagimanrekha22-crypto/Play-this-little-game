@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game - Delicious Dessert</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background-color: #fff8f0;
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      overflow-x: hidden;
+    }
+    h1 { margin-top: 20px; color: #1daada; }
+    #gameArea {
+      position: relative;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 400px;
+      height: 500px;
+      background-color: #ffe6cc;
+      border: 2px solid #f5b07f;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    #basket {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      background-image: url('image/basket.png');
+      background-size: cover;
+      border-radius: 10px;
+    }
+    .dessert {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background-size: cover;
+    }
+    #scoreBoard, #timer {
+      font-size: 20px;
+      margin-top: 10px;
+      color: #333;
+    }
+    /* Win overlay */
+    #winOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(29,170,218,0.85);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      font-weight: bold;
+      border-radius: 15px;
+      display: none;
+      z-index: 10;
+    }
+    #winOverlay img {
+      display: block;
+      width: 80px;
+      margin-bottom: 15px;
+    }
+    #winOverlay button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background-color: #fff;
+      color: #1daada;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    /* Side menu */
+    .sidenav {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      background-color: #1daada;
+      overflow-x: hidden;
+      transition: 0.5s;
+      padding-top: 60px;
+    }
+    .sidenav a {
+      padding: 8px 32px;
+      text-decoration: none;
+      font-size: 18px;
+      color: #fff;
+      display: block;
+      transition: 0.3s;
+    }
+    .sidenav a:hover {
+      color: #ffe6cc;
+    }
+    .sidenav .closebtn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 36px;
+    }
+    /* Confetti */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0.8;
+      pointer-events: none;
+      animation: fall 2s linear forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0px) rotate(0deg); }
+      100% { transform: translateY(500px) rotate(360deg); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white py-1 sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <img src="image/logo.png" alt="Delicious Dessert Logo" width="50" height="50" class="me-2">
+        <span class="fw-bold">Delicious Dessert</span>
+      </a>
+      <span class="menu-toggle ms-3" style="font-size:20px; cursor:pointer;" onclick="openNav()">&#9776;</span>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
+        aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item px-2 py-2"><a class="nav-link text-uppercase text-dark" href="index.html">Home</a></li>
+          <li class="nav-item px-2 py-2"><a class="nav-link text-uppercase text-dark" href="about.html">About Us</a></li>
+          <li class="nav-item px-2 py-2"><a class="nav-link text-uppercase text-dark" href="videos.html">Videos</a></li>
+          <li class="nav-item px-2 py-2"><a class="nav-link active text-uppercase text-dark" href="game.html">Game</a></li>
+          <li class="nav-item dropdown px-2 py-2">
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown"
+              aria-expanded="false">Externe Links</a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" href="https://www.pexels.com" target="_blank">Pexels</a></li>
+              <li><a class="dropdown-item" href="https://www.youtube.com" target="_blank">YouTube</a></li>
+              <li><a class="dropdown-item" href="https://getbootstrap.com" target="_blank">Bootstrap</a></li>
+            </ul>
+          </li>
+        </ul>
+        <form class="d-flex ms-3" role="search">
+          <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Side menu -->
+  <div id="mySidenav" class="sidenav">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+    <h5 class="text-white ps-3">Side Menu</h5>
+    <a href="index.html">Home</a>
+    <a href="about.html">About Us</a>
+    <a href="videos.html">Videos</a>
+    <a href="game.html">Game</a>
+  </div>
+
+  <!-- Game Section -->
+  <h1>Catch the Dessert!</h1>
+  <div id="scoreBoard">Score: 0</div>
+  <div id="timer">Time: 30s</div>
+  <div id="gameArea">
+    <div id="basket"></div>
+    <div id="winOverlay">
+      <img src="image/cupcake.png" alt="Dessert">
+      🎉 You Won a Virtual Treat! 🎉
+      <button onclick="restartGame()">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Side menu functions
+    function openNav() { document.getElementById("mySidenav").style.width = "250px"; }
+    function closeNav() { document.getElementById("mySidenav").style.width = "0"; }
+
+    // Game variables
+    const gameArea = document.getElementById('gameArea');
+    const basket = document.getElementById('basket');
+    const scoreBoard = document.getElementById('scoreBoard');
+    const timerDisplay = document.getElementById('timer');
+    const winOverlay = document.getElementById('winOverlay');
+
+    let score = 0;
+    let basketX = gameArea.offsetWidth / 2 - 30;
+    basket.style.left = basketX + 'px';
+
+    // Timer
+    let timeLeft = 30;
+    let timerInterval = setInterval(updateTimer, 1000);
+
+    function updateTimer() {
+      if(timeLeft > 0) {
+        timeLeft--;
+        timerDisplay.innerText = `Time: ${timeLeft}s`;
+      } else {
+        clearInterval(timerInterval);
+        endGame();
+      }
+    }
+
+    function endGame() {
+      winOverlay.style.display = 'flex';
+      winOverlay.innerHTML = `<img src="image/cupcake.png" alt="Dessert">Game Over! Your score: ${score}<br><button onclick="restartGame()">Play Again</button>`;
+      clearInterval(dessertInterval);
+      document.querySelectorAll('.dessert').forEach(d => d.remove());
+    }
+
+    function restartGame() {
+      score = 0;
+      scoreBoard.innerText = 'Score: 0';
+      timeLeft = 30;
+      timerDisplay.innerText = `Time: ${timeLeft}s`;
+      winOverlay.style.display = 'none';
+      timerInterval = setInterval(updateTimer, 1000);
+      dessertInterval = setInterval(dropDessert, 1500);
+    }
+
+    // Basket movement
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowLeft') basketX -= 20;
+      if(e.key === 'ArrowRight') basketX += 20;
+      if(basketX < 0) basketX = 0;
+      if(basketX > gameArea.offsetWidth - 60) basketX = gameArea.offsetWidth - 60;
+      basket.style.left = basketX + 'px';
+    });
+
+    gameArea.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      const rect = gameArea.getBoundingClientRect();
+      basketX = touch.clientX - rect.left - 30;
+      if(basketX < 0) basketX = 0;
+      if(basketX > gameArea.offsetWidth - 60) basketX = gameArea.offsetWidth - 60;
+      basket.style.left = basketX + 'px';
+    });
+
+    const desserts = [
+      'image/cupcake.png',
+      'image/brownie.png',
+      'image/cinnamon.png',
+      'image/cheesecake.png'
+    ];
+
+    function dropDessert() {
+      const dessert = document.createElement('div');
+      dessert.classList.add('dessert');
+      const randomX = Math.floor(Math.random() * (gameArea.offsetWidth - 50));
+      dessert.style.left = randomX + 'px';
+      dessert.style.top = '0px';
+      dessert.style.backgroundImage = `url(${desserts[Math.floor(Math.random() * desserts.length)]})`;
+      gameArea.appendChild(dessert);
+
+      let top = 0;
+      const fallInterval = setInterval(() => {
+        top += 5;
+        dessert.style.top = top + 'px';
+
+        if (top > gameArea.offsetHeight - 70 && top < gameArea.offsetHeight) {
+          const dessertLeft = parseInt(dessert.style.left);
+          if (dessertLeft + 50 > basketX && dessertLeft < basketX + 60) {
+            score++;
+            scoreBoard.innerText = 'Score: ' + score;
+            gameArea.removeChild(dessert);
+            createConfetti(dessertLeft, top);
+            clearInterval(fallInterval);
+
+            if(score >= 10) {
+              winOverlay.style.display = 'flex';
+              clearInterval(dessertInterval);
+            }
+          }
+        }
+
+        if (top > gameArea.offsetHeight) {
+          gameArea.removeChild(dessert);
+          clearInterval(fallInterval);
+        }
+      }, 50);
+    }
+
+    // Confetti effect
+    function createConfetti(x, y) {
+      for(let i=0;i<10;i++){
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = x + Math.random()*50 + 'px';
+        confetti.style.top = y + 'px';
+        confetti.style.backgroundColor = `hsl(${Math.random()*360},100%,50%)`;
+        gameArea.appendChild(confetti);
+        setTimeout(()=> confetti.remove(),2000);
+      }
+    }
+
+    // Start dropping desserts
+    let dessertInterval = setInterval(dropDessert, 1500);
+  </script>
+</body>
+</html>
